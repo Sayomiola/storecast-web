@@ -1,0 +1,30 @@
+/* You can add global styles to this file, and also import other style files */
+/* Sidebar/layout parity with prototype */
+.has-sidebar .sidebar.sidebar-fixed{ position: fixed; }
+.has-sidebar .wrapper{ margin-left: var(--cui-sidebar-width, 256px); }
+@media (max-width: 991.98px){ .has-sidebar .wrapper{ margin-left: 0; } }
+
+/* Brand visibility */
+.sidebar .sidebar-brand img.brand-icon,
+.sidebar .sidebar-brand img.brand-wordmark{ display:none !important; }
+@media (min-width: 992px){
+  .sidebar.sidebar-dark   .sidebar-brand img.brand-wordmark.brand-dark{ display:inline-block !important; height:40px; width:auto; margin:8px 12px 0 12px; }
+  .sidebar.sidebar-light  .sidebar-brand img.brand-wordmark.brand-light{ display:inline-block !important; height:40px; width:auto; margin:8px 12px 0 12px; }
+}
+@media (max-width: 991.98px){
+  .sidebar.sidebar-dark   .sidebar-brand img.brand-icon.brand-dark{ display:inline-block !important; width:22px; height:22px; margin:10px 12px; }
+  .sidebar.sidebar-light  .sidebar-brand img.brand-icon.brand-light{ display:inline-block !important; width:22px; height:22px; margin:10px 12px; }
+}
+
+/* Login page polish */
+.auth-hero{ min-height: 100vh; display:flex; align-items:center; background: radial-gradient(1200px 400px at 20% -10%, rgba(124,110,246,.25), transparent), radial-gradient(900px 300px at 90% 10%, rgba(46,200,166,.25), transparent); }
+.auth-hero .brand img{ display:none; }
+:root:not([data-coreui-theme='dark']) .auth-hero .brand .brand-wordmark.brand-dark{ display:inline-block; height:80px; width:auto; }
+:root[data-coreui-theme='dark'] .auth-hero .brand .brand-wordmark.brand-light{ display:inline-block; height:80px; width:auto; }
+
+/* Sortable table headers (unified) */
+th.sortable{ cursor: pointer; user-select: none; white-space: nowrap; }
+th.sortable .th-label{ display:inline-block; }
+th.sortable .th-caret{ float:right; opacity:.6; font-size:.9em; }
+th.sortable.active .th-caret{ opacity:1; }
+

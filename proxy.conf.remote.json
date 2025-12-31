@@ -1,0 +1,9 @@
+{
+  "/api": {
+    "target": "http://app.44-203-249-139.sslip.io",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "info"
+  }
+}
+

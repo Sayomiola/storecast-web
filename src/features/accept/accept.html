@@ -1,0 +1,47 @@
+<div class="container py-5" style="max-width:720px;">
+  <div class="brand text-center mb-4">
+    <img class="brand-wordmark" src="assets/brand/logos/storecast-wordmark.svg" alt="StoreCast"/>
+    <div class="text-body-secondary mt-1">Inventory intelligence, simplified.</div>
+  </div>
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+      <h5 class="card-title mb-3">Accept Invite</h5>
+
+      <ng-container *ngIf="token; else codeMode">
+        <p class="mb-2">Processing invite token…</p>
+        <p *ngIf="status==='working'">Joining home…</p>
+        <p *ngIf="status==='done'">You have been added. Redirecting…</p>
+      </ng-container>
+
+      <ng-template #codeMode>
+        <div *ngIf="step===1">
+          <p class="mb-2">Enter your email and the 6‑digit code from your invite email.</p>
+          <div class="mb-2">
+            <label class="form-label">Email</label>
+            <input name="email" type="email" class="form-control form-control-lg" [(ngModel)]="email" placeholder="you@example.com" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Invite code</label>
+            <div class="input-group">
+              <input name="code" maxlength="6" class="form-control form-control-lg" [(ngModel)]="code" placeholder="123456" />
+              <button class="btn btn-primary" (click)="verify()" [disabled]="status==='working'">Verify</button>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="step===2">
+          <p class="mb-2">Create your password to finish joining.</p>
+          <div class="mb-2">
+            <label class="form-label">New password</label>
+            <input name="password" type="password" class="form-control form-control-lg" [(ngModel)]="password" placeholder="New password" />
+          </div>
+          <div class="input-group mb-2">
+            <input name="confirm" type="password" class="form-control form-control-lg" [(ngModel)]="confirm" placeholder="Confirm password" />
+            <button class="btn btn-primary" (click)="complete()" [disabled]="status==='working'">Complete</button>
+          </div>
+        </div>
+      </ng-template>
+
+      <p *ngIf="status==='error'" class="text-danger mt-2">{{ message }}</p>
+    </div>
+  </div>
+</div>

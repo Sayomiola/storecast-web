@@ -1,0 +1,85 @@
+<ng-container *ngIf="!isAuthRoute; else authOnly">
+  <div class="sidebar sidebar-dark sidebar-fixed" id="sidebar">
+    <div class="sidebar-brand d-flex align-items-center">
+      <img class="brand-icon brand-dark" src="assets/brand/logos/storecast-icon.svg" alt="StoreCast"/>
+      <img class="brand-icon brand-light" src="assets/brand/logos/storecast-icon-light.svg" alt="StoreCast"/>
+      <img class="brand-wordmark brand-dark" src="assets/brand/logos/storecast-wordmark.svg" alt="StoreCast"/>
+      <img class="brand-wordmark brand-light" src="assets/brand/logos/storecast-wordmark-light.svg" alt="StoreCast"/>
+    </div>
+    <ul class="sidebar-nav" data-coreui="navigation" data-simplebar>
+      <li class="nav-item"><a class="nav-link" routerLink="/dashboard"><i class="nav-icon cil-speedometer"></i> Dashboard</a></li>
+      <li class="nav-item"><a class="nav-link" routerLink="/inventory"><i class="nav-icon cil-storage"></i> Inventory</a></li>
+      <li class="nav-item"><a class="nav-link" routerLink="/shopping"><i class="nav-icon cil-list"></i> Shopping</a></li>
+      <li class="nav-item"><a class="nav-link" routerLink="/budgets"><i class="nav-icon cil-wallet"></i> Budgets</a></li>
+      <li class="nav-item"><a class="nav-link" routerLink="/vendors"><i class="nav-icon cil-cart"></i> Vendors</a></li>
+      <li class="nav-item"><a class="nav-link" routerLink="/reports"><i class="nav-icon cil-chart-line"></i> Reports</a></li>
+      <li class="nav-title">System</li>
+      <li class="nav-group" [class.show]="settingsOpen">
+        <a class="nav-link nav-group-toggle" href="#" (click)="toggleSettings($event)"><i class="nav-icon cil-settings"></i> Settings</a>
+        <ul class="nav-group-items" [style.display]="settingsOpen ? 'block' : 'none'">
+          <li class="nav-item"><a class="nav-link" routerLink="/settings">Preferences</a></li>
+          <li class="nav-item"><a class="nav-link" routerLink="/homes">Homes</a></li>
+          <li class="nav-item" *ngIf="isAdmin"><a class="nav-link d-flex align-items-center justify-content-between" routerLink="/settings/vendor-requests">Vendor requests <span *ngIf="vendorReqsPending>0" class="badge text-bg-warning ms-2">{{ vendorReqsPending }}</span></a></li>
+          <li class="nav-item" *ngIf="isAdmin"><a class="nav-link" routerLink="/invites">Invites</a></li>
+        </ul>
+      </li>
+    </ul>
+    <button class="sidebar-toggler" type="button" data-coreui-toggle="unfoldable"></button>
+  </div>
+
+  <div class="wrapper d-flex flex-column min-vh-100 bg-body-tertiary has-sidebar">
+    <header class="header header-sticky mb-4">
+    <div class="container-fluid d-flex align-items-center">
+      <button class="header-toggler px-md-0 me-md-3" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Toggle navigation">
+        <i class="cil-menu"></i>
+      </button>
+      <div class="flex-grow-1 d-none d-md-flex align-items-center text-body-secondary">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb my-0 ms-2 align-items-center">
+            <li class="breadcrumb-item"><a routerLink="/dashboard">Home</a></li>
+            <li class="breadcrumb-item active">{{ homesSvc.currentName() || '—' }}</li>
+          </ol>
+        </nav>
+      </div>
+      <ul class="header-nav ms-auto">
+          <li class="nav-item d-flex align-items-center me-2">
+            <select class="form-select form-select-sm" style="min-width: 160px;" (change)="onHomeChange($event)">
+              <option *ngFor="let h of homes" [value]="h.id" [selected]="h.id===homeId">{{ h.name }}</option>
+            </select>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="#" title="Notifications"><i class="cil-bell"></i></a></li>
+          <li class="nav-item d-flex align-items-center">
+            <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center me-2" style="width:32px;height:32px; font-weight:600;">
+              {{ userInitial }}
+            </div>
+            <span class="me-2 text-body small d-none d-sm-inline">{{ userEmail || 'Guest' }}</span>
+            <a class="nav-link" href="#" title="Logout" (click)="$event.preventDefault(); onLogout();"><i class="cil-account-logout"></i></a>
+          </li>
+        </ul>
+      </div>
+      <div class="header-divider"></div>
+    </header>
+    <div class="body flex-grow-1 px-3">
+      <div class="container-lg">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+    <footer class="footer"><div><span>&copy; StoreCast Prototype</span></div></footer>
+  </div>
+</ng-container>
+
+<ng-template #authOnly>
+  <div class="d-flex align-items-center justify-content-center min-vh-100 bg-body">
+    <router-outlet></router-outlet>
+  </div>
+</ng-template>
+
+<!-- Toast overlay -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+  <div *ngFor="let t of toasts" class="toast show align-items-center text-bg-{{t.level==='success'?'success': t.level==='warn'?'warning': t.level==='error'?'danger':'secondary'}} border-0 mb-2" role="alert">
+    <div class="d-flex">
+      <div class="toast-body">{{ t.message }}</div>
+    </div>
+  </div>
+  
+</div>

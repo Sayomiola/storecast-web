@@ -1,0 +1,68 @@
+<div class="container-fluid py-3">
+  <h2 class="mb-3 text-body">Dashboard</h2>
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+  <div class="row g-3">
+    <div class="col-12 col-lg-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <div class="text-body-secondary small">Low stock (≤ {{ windowDays }}d)</div>
+          <div class="display-6 fw-semibold">{{ lowStockCount }}</div>
+          <div class="mt-2"><a routerLink="/inventory" [queryParams]="{ filter: 'low' }" class="small">View details</a></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <div class="text-body-secondary small">Runout soon (≤ {{ runoutSoonDays }}d)</div>
+          <div class="display-6 fw-semibold">{{ runoutSoonCount }}</div>
+          <div class="mt-2"><a routerLink="/inventory" [queryParams]="{ filter: 'soon' }" class="small">View details</a></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="text-body-secondary">Budget vs Spend — {{ year }}-{{ month }}</div>
+            <div class="text-body">{{ fmtMoney(totalSpend) }} / {{ fmtMoney(totalBudget) }}</div>
+          </div>
+          <div class="progress" role="progressbar" aria-label="Spend">
+            <div class="progress-bar" [style.width.%]="spendPct">{{ spendPct | number:'1.0-0' }}%</div>
+          </div>
+          <div *ngIf="totalBudget===0" class="small mt-2">
+            <a routerLink="/budgets" class="badge text-bg-warning text-decoration-none">Set up budgets</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div>Monthly Spend (last 12 months)</div>
+          <div class="small text-body-secondary">Demo series</div>
+        </div>
+        <div class="card-body">
+          <canvas id="dashSpendChart" height="100"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <div class="text-body-secondary small">Total items</div>
+          <div class="display-6 fw-semibold">{{ totalItems }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <div class="text-body-secondary small">Vendors w/ recent prices</div>
+          <div class="display-6 fw-semibold">{{ vendorsRecent }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="text-body-secondary small mt-3">Charts and insights to follow in the next pass.</p>
+</div>

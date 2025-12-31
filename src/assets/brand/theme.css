@@ -1,0 +1,39 @@
+:root{
+  --brand-primary-500:#7C6EF6;
+  --brand-primary-600:#6359D1;
+  --brand-accent-500:#2EC8A6;
+  --brand-neutral-900:#0E0F12;
+  --brand-neutral-700:#2D2F36;
+  --brand-neutral-500:#6B7280;
+  --brand-neutral-200:#E5E7EB;
+}
+
+/* CoreUI variable bridge (optional) */
+:root{
+  --cui-primary: var(--brand-primary-500);
+}
+
+.brand-text{ color: var(--brand-neutral-900); }
+.brand-muted{ color: var(--brand-neutral-500); }
+.brand-bg{ background: var(--brand-primary-500); color:#fff; }
+.brand-pill{ background: color-mix(in oklab, var(--brand-primary-500) 16%, white); color: var(--brand-primary-600); border-radius:999px; padding:.125rem .5rem; }
+
+/* Sidebar brand visibility
+   - Desktop: show wordmark only, matching current theme
+   - Mobile: show icon only, matching current theme
+   - Prevent duplicate light/dark logos from rendering together */
+.sidebar .sidebar-brand img.brand-icon,
+.sidebar .sidebar-brand img.brand-wordmark{ display:none !important; }
+@media (min-width: 992px){
+  .sidebar.sidebar-dark   .sidebar-brand img.brand-wordmark.brand-dark{ display:inline-block !important; height:40px; width:auto; margin:8px 12px 0 12px; }
+  .sidebar.sidebar-light  .sidebar-brand img.brand-wordmark.brand-light{ display:inline-block !important; height:40px; width:auto; margin:8px 12px 0 12px; }
+}
+@media (max-width: 991.98px){
+  .sidebar.sidebar-dark   .sidebar-brand img.brand-icon.brand-dark{ display:inline-block !important; width:22px; height:22px; margin:10px 12px; }
+  .sidebar.sidebar-light  .sidebar-brand img.brand-icon.brand-light{ display:inline-block !important; width:22px; height:22px; margin:10px 12px; }
+}
+
+/* Content offset so the fixed sidebar doesn’t overlap */
+.has-sidebar .sidebar.sidebar-fixed{ position: fixed; }
+.has-sidebar .wrapper{ margin-left: var(--cui-sidebar-width, 256px); }
+@media (max-width: 991.98px){ .has-sidebar .wrapper{ margin-left: 0; } }

@@ -1,0 +1,168 @@
+<div class="container-fluid py-3">
+  <h2 class="mb-3 text-body">Inventory</h2>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row g-2 align-items-end">
+        <!-- Actions first: export/import icons -->
+        <div class="col-auto d-flex gap-2">
+          <a class="btn btn-outline-secondary" [href]="api + '/homes/' + homeId + '/inventory/export.csv'" target="_blank" title="Export CSV" aria-label="Export CSV">
+            <i class="cil-cloud-download"></i>
+          </a>
+          <label class="btn btn-outline-secondary mb-0" title="Import CSV" aria-label="Import CSV">
+            <i class="cil-cloud-upload"></i>
+            <input type="file" (change)="onImport($event)" accept=".csv" hidden>
+          </label>
+        </div>
+        <!-- Page size early -->
+        <div class="col-sm-2 col-md-2">
+          <select class="form-select" (change)="page=1; load()" [(ngModel)]="pageSize">
+            <option [ngValue]="10">10 / page</option>
+            <option [ngValue]="25">25 / page</option>
+            <option [ngValue]="50">50 / page</option>
+            <option [ngValue]="100">100 / page</option>
+          </select>
+        </div>
+        <!-- Filters follow -->
+        <div class="col-sm-6 col-md-5 col-lg-4"><input class="form-control" [(ngModel)]="q" (ngModelChange)="page=1; load()" placeholder="Search items"/></div>
+        <div class="col-sm-3 col-md-2">
+          <select class="form-select" [(ngModel)]="status" (change)="page=1; load()">
+            <option value="">All</option>
+            <option value="low">Low</option>
+            <option value="soon">Runout soon</option>
+          </select>
+        </div>
+        <div class="col-sm-4 col-md-3">
+          <select class="form-select" [(ngModel)]="categoryId" (change)="page=1; load()">
+            <option value="">All categories</option>
+            <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
+          </select>
+        </div>
+        <div class="col-sm-4 col-md-3">
+          <select class="form-select" (change)="page=1; load()" [(ngModel)]="sort">
+            <option value="name">Sort: Name</option>
+            <option value="category">Sort: Category</option>
+            <option value="quantity">Sort: Quantity</option>
+            <option value="bulksize">Sort: Bulk size</option>
+          </select>
+        </div>
+        <div class="col-sm-2 col-md-2">
+          <select class="form-select" (change)="page=1; load()" [(ngModel)]="order">
+            <option value="asc">Asc</option>
+            <option value="desc">Desc</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+        <div class="text-body">Items</div>
+        <button class="btn btn-sm btn-primary" (click)="openAdd()" [disabled]="!isContributor"><i class="cil-plus me-1"></i>Add</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr>
+            <th class="sortable" [class.active]="sort==='name'" (click)="sortBy('name')"><span class="th-label">Name</span><span class="th-caret">{{ caret('name') }}</span></th>
+            <th class="sortable" [class.active]="sort==='category'" (click)="sortBy('category')"><span class="th-label">Category</span><span class="th-caret">{{ caret('category') }}</span></th>
+            <th class="text-end sortable" [class.active]="sort==='quantity'" (click)="sortBy('quantity')"><span class="th-label">Qty</span><span class="th-caret">{{ caret('quantity') }}</span></th>
+            <th class="text-end sortable" [class.active]="sort==='bulksize'" (click)="sortBy('bulksize')"><span class="th-label">Bulk</span><span class="th-caret">{{ caret('bulksize') }}</span></th>
+            <th>Unit</th>
+            <th class="text-end">Actions</th>
+          </tr></thead>
+          <tbody>
+            <tr *ngFor="let it of items" [ngClass]="{ 'table-warning': it.status==='soon', 'table-danger': it.status==='low' }">
+              <td>{{ it.name }}</td>
+              <td>{{ it.category }}</td>
+              <td class="text-end">
+                <ng-container *ngIf="editing?.id !== it.id; else qtyEdit">{{ it.quantity }}</ng-container>
+                <ng-template #qtyEdit>
+                  <input type="number" class="form-control form-control-sm text-end" [(ngModel)]="editing.quantity"/>
+                </ng-template>
+              </td>
+              <td class="text-end">
+                <ng-container *ngIf="editing?.id !== it.id; else bulkEdit">{{ it.bulkSize }}</ng-container>
+                <ng-template #bulkEdit>
+                  <input type="number" class="form-control form-control-sm text-end" [(ngModel)]="editing.bulkSize"/>
+                </ng-template>
+              </td>
+              <td>{{ it.unit }}</td>
+              <td class="text-end">
+                <ng-container *ngIf="editing?.id !== it.id; else editBtns">
+                  <button class="btn btn-sm btn-link" (click)="edit(it)" [disabled]="!isContributor">Edit</button>
+                </ng-container>
+                <ng-template #editBtns>
+                  <button class="btn btn-sm btn-primary me-2" (click)="save()" [disabled]="!isEditValid()">Save</button>
+                  <button class="btn btn-sm btn-ghost-secondary" (click)="cancel()">Cancel</button>
+                </ng-template>
+              </td>
+            </tr>
+            <tr *ngIf="items.length===0"><td colspan="6" class="text-center text-body-secondary py-4">No items</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer d-flex justify-content-between align-items-center">
+      <div class="text-body-secondary small">{{ total }} items</div>
+      <div class="btn-group">
+        <button class="btn btn-sm btn-outline-secondary" [disabled]="page===1" (click)="prev()">Prev</button>
+        <span class="btn btn-sm btn-ghost-secondary disabled">Page {{ page }}</span>
+        <button class="btn btn-sm btn-outline-secondary" [disabled]="page*pageSize >= total" (click)="next()">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add item modal (lightweight) -->
+<div class="modal fade show" tabindex="-1" style="display: block;" *ngIf="showAdd">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Add to Inventory</h5>
+        <button type="button" class="btn-close" aria-label="Close" (click)="closeAdd()"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-2 align-items-end mb-3">
+          <div class="col"><label class="form-label">Find item</label>
+            <input class="form-control" [(ngModel)]="itemSearch" (ngModelChange)="searchItems()" placeholder="Search catalog items"/>
+          </div>
+          <div class="col-auto"><label class="form-label d-none d-sm-block">&nbsp;</label>
+            <button class="btn btn-outline-secondary" (click)="searchItems()"><i class="cil-search"></i></button>
+          </div>
+        </div>
+        <div class="table-responsive mb-3" *ngIf="itemResults.length">
+          <table class="table table-sm table-hover align-middle">
+            <thead><tr><th>Name</th><th>Category</th><th>Unit</th><th class="text-end">Select</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let r of itemResults">
+                <td>{{ r.name }}</td><td>{{ r.category || r.categoryName }}</td><td>{{ r.unit }}</td>
+                <td class="text-end"><button class="btn btn-sm btn-outline-primary" (click)="selectItem(r)">Choose</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div *ngIf="selectedItem">
+          <div class="row g-3">
+            <div class="col">
+              <label class="form-label">Item</label>
+              <input class="form-control" [value]="selectedItem?.name" disabled>
+            </div>
+            <div class="col-3">
+              <label class="form-label">Quantity</label>
+              <input type="number" class="form-control" [(ngModel)]="addQty" min="0">
+            </div>
+            <div class="col-3">
+              <label class="form-label">Bulk size (optional)</label>
+              <input type="number" class="form-control" [(ngModel)]="addBulkSize" min="0">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost-secondary" (click)="closeAdd()">Cancel</button>
+        <button class="btn btn-primary" (click)="addItem()" [disabled]="!selectedItem">Add</button>
+      </div>
+    </div>
+  </div>
+</div>

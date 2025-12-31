@@ -1,0 +1,58 @@
+<div class="container-fluid py-3">
+  <h2 class="mb-3 text-body">Budgets</h2>
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-auto">
+          <label class="form-label">Month</label>
+          <input class="form-control" type="month" [ngModel]="monthValue()" (ngModelChange)="setMonthFromPicker($event)" />
+        </div>
+        <div class="col-auto mt-4 pt-1">
+          <button class="btn btn-sm btn-outline-secondary me-2" (click)="copyLastMonth()">Copy last month</button>
+          <button class="btn btn-sm btn-primary" (click)="save()">Save</button>
+        </div>
+        <div class="col-auto ms-auto text-body-secondary small" *ngIf="!loading">
+          Total Budget: {{ totalBudget | number:'1.0-0' }} | Spend: {{ totalSpend | number:'1.0-0' }} | Variance: {{ (totalBudget-totalSpend) | number:'1.0-0' }}
+        </div>
+      </div>
+      <div *ngIf="emptyHint" class="alert alert-info mt-3">
+        No budgets yet for this month. You can apply last month’s budgets.
+        <button class="btn btn-sm btn-primary ms-2" (click)="applyPrevBudgets(true)">Apply and Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th class="text-end" style="width: 160px;">Budget</th>
+              <th class="text-end" style="width: 160px;">Spend</th>
+              <th style="width: 220px;">Progress</th>
+              <th class="text-end" style="width: 160px;">Variance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of rows">
+              <td>{{ r.category }}</td>
+              <td class="text-end"><input class="form-control form-control-sm text-end" type="number" [(ngModel)]="r.budget" (ngModelChange)="onBudgetChange()"/></td>
+              <td class="text-end">{{ r.spend | number:'1.0-0' }}</td>
+              <td>
+                <div class="progress" role="progressbar" aria-label="Spend ratio" [attr.aria-valuenow]="(r.percent||0)*100" aria-valuemin="0" aria-valuemax="100" style="height: 8px;">
+                  <div class="progress-bar" [class]="(r.percent ?? 0) > 1 ? 'progress-bar bg-danger' : 'progress-bar bg-primary'" [style.width]="((r.percent||0)*100).toFixed(0)+'%'"></div>
+                </div>
+              </td>
+              <td class="text-end" [class.text-danger]="r.variance < 0" [class.text-success]="r.variance >= 0">{{ r.variance | number:'1.0-0' }}</td>
+            </tr>
+            <tr *ngIf="rows.length===0">
+              <td colspan="5" class="text-center text-body-secondary py-4">No budget rows</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

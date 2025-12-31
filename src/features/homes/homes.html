@@ -1,0 +1,48 @@
+<div class="row g-3">
+  <div class="col-12 col-md-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Homes</span>
+        <div class="input-group" style="max-width: 560px;">
+          <input [(ngModel)]="name" class="form-control form-control-sm" placeholder="New home name" />
+          <input [(ngModel)]="address" class="form-control form-control-sm" placeholder="Address (optional)" />
+          <input [(ngModel)]="familySize" type="number" min="1" class="form-control form-control-sm" placeholder="Family size" />
+          <select [(ngModel)]="incomeLevel" class="form-select form-select-sm">
+            <option value="">Income level</option>
+            <option>Low</option>
+            <option>Middle</option>
+            <option>High</option>
+          </select>
+          <button class="btn btn-sm btn-primary" (click)="add()" [disabled]="!name.trim()">Add</button>
+        </div>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>Name</th><th class="text-end" style="width:140px;">Actions</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let h of homes">
+              <td>
+                <ng-container *ngIf="!editing[h.id]; else editTpl">
+                  {{ h.name }}
+                </ng-container>
+                <ng-template #editTpl>
+                  <input class="form-control form-control-sm" [(ngModel)]="editing[h.id]"/>
+                </ng-template>
+              </td>
+              <td class="text-end">
+                <ng-container *ngIf="!editing[h.id]; else editBtns">
+                  <button class="btn btn-sm btn-ghost-secondary me-1" (click)="startEdit(h)">Rename</button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="remove(h)" [disabled]="homes.length <= 1">Delete</button>
+                </ng-container>
+                <ng-template #editBtns>
+                  <button class="btn btn-sm btn-primary me-1" (click)="saveEdit(h)">Save</button>
+                  <button class="btn btn-sm btn-ghost-secondary" (click)="cancelEdit(h)">Cancel</button>
+                </ng-template>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

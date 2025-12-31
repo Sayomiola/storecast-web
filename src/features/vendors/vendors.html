@@ -1,0 +1,67 @@
+<div class="container-fluid py-3">
+  <h2 class="mb-3 text-body">Vendors</h2>
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row g-2 align-items-end">
+        <div class="col-sm-6 col-md-5 col-lg-4"><input class="form-control" [(ngModel)]="q" (ngModelChange)="page=1; load()" placeholder="Search vendors"/></div>
+        <div class="col-sm-4 col-md-3">
+          <select class="form-select" [(ngModel)]="sort" (change)="page=1; load()">
+            <option value="name">Sort: Name</option>
+            <option value="createdAt">Sort: Created</option>
+          </select>
+        </div>
+        <div class="col-sm-2 col-md-2">
+          <select class="form-select" [(ngModel)]="order" (change)="page=1; load()">
+            <option value="asc">Asc</option>
+            <option value="desc">Desc</option>
+          </select>
+        </div>
+        <div class="col-auto ms-auto" *ngIf="isAdmin">
+          <div class="input-group">
+            <input class="form-control" [(ngModel)]="name" placeholder="New vendor"/>
+            <button class="btn btn-primary" (click)="add()" [disabled]="!name.trim() || !isAdmin">Add</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr>
+            <th class="sortable" [class.active]="sort==='name'" (click)="sortBy('name')"><span class="th-label">Name</span><span class="th-caret">{{ caret('name') }}</span></th>
+            <th>Telephone</th>
+            <th>API URL</th>
+            <th>External Id</th>
+            <th>Contact</th>
+            <th class="text-end">Actions</th>
+          </tr></thead>
+          <tbody>
+            <tr *ngFor="let v of vendors">
+              <td>{{ v.name }}</td>
+              <td>{{ v.phone || '—' }}</td>
+              <td><a *ngIf="v.apiUrl" [href]="v.apiUrl" target="_blank">{{ v.apiUrl }}</a><span *ngIf="!v.apiUrl">—</span></td>
+              <td>{{ v.externalId || '—' }}</td>
+              <td>
+                <div class="small">{{ v.contactName || '—' }}</div>
+                <div class="small text-body-secondary">{{ v.contactEmail || v.contactPhone || '' }}</div>
+              </td>
+              <td class="text-end"><button class="btn btn-sm btn-outline-danger" (click)="remove(v)" [disabled]="!isAdmin">Delete</button></td>
+            </tr>
+            <tr *ngIf="vendors.length===0"><td colspan="2" class="text-center text-body-secondary py-4">No vendors</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer d-flex justify-content-between align-items-center">
+      <div class="text-body-secondary small">{{ total }} vendors</div>
+      <div class="btn-group">
+        <button class="btn btn-sm btn-outline-secondary" [disabled]="page===1" (click)="prev()">Prev</button>
+        <span class="btn btn-sm btn-ghost-secondary disabled">Page {{ page }}</span>
+        <button class="btn btn-sm btn-outline-secondary" [disabled]="page*pageSize >= total" (click)="next()">Next</button>
+      </div>
+    </div>
+  </div>
+</div>

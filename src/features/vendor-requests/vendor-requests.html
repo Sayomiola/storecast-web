@@ -1,0 +1,72 @@
+<div class="container-fluid py-3">
+  <h2 class="mb-3 text-body">Vendor Requests</h2>
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row g-2 align-items-end">
+        <div class="col-sm-6 col-md-5 col-lg-4"><input class="form-control" [(ngModel)]="q" (ngModelChange)="page=1; load()" placeholder="Search name, contact, address"/></div>
+        <div class="col-sm-4 col-md-3">
+          <select class="form-select" [(ngModel)]="status" (change)="page=1; load()">
+            <option value="">Any status</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="col-sm-2 col-md-2">
+          <select class="form-select" [(ngModel)]="pageSize" (change)="page=1; load()">
+            <option [ngValue]="10">10 / page</option>
+            <option [ngValue]="25">25 / page</option>
+            <option [ngValue]="50">50 / page</option>
+            <option [ngValue]="100">100 / page</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr>
+            <th class="sortable" [class.active]="sort==='createdAt'" (click)="sortBy('createdAt')"><span class="th-label">Created</span><span class="th-caret">{{ caret('createdAt') }}</span></th>
+            <th class="sortable" [class.active]="sort==='name'" (click)="sortBy('name')"><span class="th-label">Name</span><span class="th-caret">{{ caret('name') }}</span></th>
+            <th>Status</th>
+            <th>Requested By</th>
+            <th>Contact</th>
+            <th class="text-end">Actions</th>
+          </tr></thead>
+          <tbody>
+            <tr *ngFor="let r of items">
+              <td>{{ r.createdAt | date:'short' }}</td>
+              <td>
+                <div>{{ r.name }}</div>
+                <div class="small text-body-secondary">{{ r.address || '—' }}</div>
+              </td>
+              <td><span class="badge text-bg-secondary" [ngClass]="{ 'text-bg-warning': r.status==='pending', 'text-bg-success': r.status==='approved', 'text-bg-danger': r.status==='rejected' }">{{ r.status }}</span></td>
+              <td>{{ r.requestedBy || '—' }}</td>
+              <td>
+                <div class="small">{{ r.contactName || '—' }}</div>
+                <div class="small text-body-secondary">{{ r.contactEmail || r.contactPhone || '' }}</div>
+              </td>
+              <td class="text-end">
+                <button class="btn btn-sm btn-success me-1" (click)="approve(r)" [disabled]="r.status!=='pending'">Approve</button>
+                <button class="btn btn-sm btn-outline-danger" (click)="reject(r)" [disabled]="r.status!=='pending'">Reject</button>
+              </td>
+            </tr>
+            <tr *ngIf="items.length===0"><td colspan="6" class="text-center text-body-secondary py-4">No requests</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer d-flex justify-content-between align-items-center">
+      <div class="text-body-secondary small">{{ total }} requests</div>
+      <div class="btn-group">
+        <button class="btn btn-sm btn-outline-secondary" [disabled]="page===1" (click)="prev()">Prev</button>
+        <span class="btn btn-sm btn-ghost-secondary disabled">Page {{ page }}</span>
+        <button class="btn btn-sm btn-outline-secondary" [disabled]="page*pageSize >= total" (click)="next()">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+

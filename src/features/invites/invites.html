@@ -1,0 +1,97 @@
+<div class="row g-3">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header"><strong>Invite a member</strong></div>
+      <div class="card-body">
+        <div class="row g-2 align-items-end invite-form">
+          <div class="col">
+            <label class="form-label">Email</label>
+            <input class="form-control" [(ngModel)]="email" type="email" placeholder="name@example.com"/>
+          </div>
+          <div class="col-auto">
+            <label class="form-label">Role</label>
+            <select class="form-select d-inline-block w-auto text-nowrap" [(ngModel)]="role">
+              <option>Viewer</option>
+              <option>Contributor</option>
+              <option>Admin</option>
+            </select>
+          </div>
+          <div class="col-auto text-end">
+            <label class="form-label d-none d-sm-block">&nbsp;</label>
+            <button class="btn btn-primary text-nowrap w-auto" (click)="send()" [disabled]="loading || !email.trim()">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 mt-4">
+    <div class="card">
+      <div class="card-header"><strong>All invites</strong></div>
+      <div class="card-body">
+        <div class="row g-2 mb-3 align-items-end">
+          <div class="col-sm-4"><input class="form-control" [(ngModel)]="q" (ngModelChange)="page=1; loadServer()" placeholder="Search email"/></div>
+          <div class="col-sm-3">
+            <select class="form-select" [(ngModel)]="statusFilter" (change)="page=1; loadServer()">
+              <option value="">Any status</option>
+              <option value="pending">Pending</option>
+              <option value="accepted">Accepted</option>
+              <option value="revoked">Revoked</option>
+              <option value="expired">Expired</option>
+            </select>
+          </div>
+          <div class="col-sm-3">
+            <select class="form-select" [(ngModel)]="roleFilter" (change)="page=1; loadServer()">
+              <option value="">Any role</option>
+              <option>Viewer</option>
+              <option>Contributor</option>
+              <option>Admin</option>
+            </select>
+          </div>
+          <div class="col-auto ms-auto">
+            <button class="btn btn-outline-secondary" (click)="loadServer()" title="Reload" aria-label="Reload"><i class="cil-reload"></i></button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead><tr>
+              <th class="sortable" [class.active]="sort==='email'" (click)="sortBy('email')"><span class="th-label">Email</span><span class="th-caret">{{ caret('email') }}</span></th>
+              <th class="sortable" [class.active]="sort==='role'" (click)="sortBy('role')"><span class="th-label">Role</span><span class="th-caret">{{ caret('role') }}</span></th>
+              <th class="sortable" [class.active]="sort==='status'" (click)="sortBy('status')"><span class="th-label">Status</span><span class="th-caret">{{ caret('status') }}</span></th>
+              <th class="sortable" [class.active]="sort==='createdAt'" (click)="sortBy('createdAt')"><span class="th-label">Created</span><span class="th-caret">{{ caret('createdAt') }}</span></th>
+              <th class="sortable" [class.active]="sort==='expiresAt'" (click)="sortBy('expiresAt')"><span class="th-label">Expires</span><span class="th-caret">{{ caret('expiresAt') }}</span></th>
+              <th>Actions</th>
+            </tr></thead>
+            <tbody>
+              <tr *ngFor="let i of paged">
+                <td>{{ i.email }}</td>
+                <td>{{ i.role }}</td>
+                <td><span class="badge text-bg-secondary" [ngClass]="{
+                  'text-bg-success': i.status==='accepted',
+                  'text-bg-danger': i.status==='revoked',
+                  'text-bg-warning': i.status==='expired'
+                }">{{ i.status }}</span></td>
+                <td>{{ i.createdAt | date:'short' }}</td>
+                <td>{{ i.expiresAt | date:'short' }}</td>
+                <td class="text-end">
+                  <button class="btn btn-sm btn-link p-0 me-2" (click)="copy(i)" title="Copy link" aria-label="Copy link"><i class="cil-link"></i></button>
+                  <button class="btn btn-sm btn-link p-0 me-2" (click)="resend(i)" title="Resend invite" aria-label="Resend invite" [disabled]="i.status!=='pending'"><i class="cil-send"></i></button>
+                  <button class="btn btn-sm btn-outline-danger p-0 px-1" (click)="revoke(i)" [disabled]="i.status!=='pending'" title="Revoke invite" aria-label="Revoke invite"><i class="cil-x-circle"></i></button>
+                </td>
+              </tr>
+              <tr *ngIf="filteredAll.length===0"><td colspan="6" class="text-center text-body-secondary py-4">No invites</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="text-body-secondary small">{{ total }} total</div>
+          <div class="btn-group">
+            <button class="btn btn-sm btn-outline-secondary" [disabled]="page===1" (click)="prev()">Prev</button>
+            <span class="btn btn-sm btn-ghost-secondary disabled">Page {{ page }}</span>
+            <button class="btn btn-sm btn-outline-secondary" [disabled]="page*pageSize >= total" (click)="next()">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
