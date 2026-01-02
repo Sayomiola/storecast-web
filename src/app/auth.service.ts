@@ -8,7 +8,7 @@ interface MeResponse { message?: string; email?: string; }
 interface RegisterResponse { userId: string; accessToken: string; refreshToken: string; }
 
 // Default to '/api' so Angular dev proxy can forward to the backend.
-const API_BASE: string = (window as any).__apiBase ?? '/api';
+const API_BASE: string = (window as any).__apiBase || 'https://scast.aegistech.site/api';
 const LS_ACCESS = 'sc_access_token';
 const LS_REFRESH = 'sc_refresh_token';
 const LS_USER = 'sc_user_id';

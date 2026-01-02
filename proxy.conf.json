@@ -1,7 +1,7 @@
 {
   "/api": {
-    "target": "https://localhost:7194",
-    "secure": false,
+    "target": "https://scast.aegistech.site",
+    "secure": true,
     "changeOrigin": true,
     "logLevel": "debug",
     "pathRewrite": { "^/api": "" }
