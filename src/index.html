@@ -12,7 +12,7 @@
   <!-- Charts (CDN) for Dashboard; optional and safe to ignore if blocked -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <!-- Use Angular dev proxy during development to avoid CORS -->
-  <script>window.__apiBase = '/api';</script>
+  <script>(function(){var h=window.location.hostname;window.__apiBase = (h==="localhost"||h==="127.0.0.1")?"/api":"https://scast.aegistech.site/api";})();</script>
 </head>
 <body>
   <app-root></app-root>

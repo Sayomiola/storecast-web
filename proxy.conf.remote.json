@@ -1,7 +1,7 @@
 {
   "/api": {
-    "target": "http://app.44-203-249-139.sslip.io",
-    "secure": false,
+    "target": "https://scast.aegistech.site",
+    "secure": true,
     "changeOrigin": true,
     "logLevel": "info"
   }
